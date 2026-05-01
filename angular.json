@@ -24,6 +24,9 @@
                 "input": "public"
               }
             ],
+            "polyfills": [
+              "zone.js", "src/polyfills.ts"
+            ],
             "styles": [
               "src/styles.css"
             ]

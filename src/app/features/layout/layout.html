@@ -1,0 +1,44 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 flex">
+  <!-- Sidebar -->
+  <aside class="fixed left-0 top-0 h-full w-64 bg-gradient-to-b from-secondary to-secondary/95 shadow-xl z-20">
+    <!-- Ton code de sidebar actuel -->
+    <div class="p-6">
+      <div class="flex items-center space-x-3 mb-8">
+        <img src="/assets/logo.png" alt="Logo" class="h-10 w-10 object-contain">
+        <div>
+          <h1 class="text-white font-bold text-lg">TUMANI AFRICA</h1>
+          <p class="text-white/60 text-xs">NEWS PLATFORM</p>
+        </div>
+      </div>
+      
+      <nav class="space-y-2">
+        @for (item of menuItems; track item.path) {
+          <a [routerLink]="item.path" 
+             routerLinkActive="bg-white/10"
+             class="flex items-center space-x-3 px-4 py-3 text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="item.icon"></path>
+            </svg>
+            <span>{{ item.label }}</span>
+          </a>
+        }
+      </nav>
+    </div>
+
+    <div class="absolute bottom-0 left-0 right-0 p-6">
+      <button (click)="logout()" class="flex items-center space-x-3 w-full px-4 py-3 text-red-400 hover:text-red-300 hover:bg-white/10 rounded-lg transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"></path>
+        </svg>
+        <span>Déconnexion</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="flex-1 ml-64">
+    <main class="p-8">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+</div>
