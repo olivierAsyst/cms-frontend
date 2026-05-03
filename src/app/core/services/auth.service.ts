@@ -11,6 +11,18 @@ export interface ApiResponse<T> {
   timestamp: string;
 }
 
+export interface Page<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  size: number;
+  number: number;           // page actuelle
+  first: boolean;
+  last: boolean;
+  numberOfElements: number;
+  empty: boolean;
+}
+
 export interface LoginRequest {
   username: string;
   password: string;
