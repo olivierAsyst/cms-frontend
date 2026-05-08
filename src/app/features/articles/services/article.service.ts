@@ -3,7 +3,7 @@ import { inject, Injectable, signal } from "@angular/core";
 import { environment } from "../../../../environments/environment";
 import { Observable, tap } from "rxjs";
 import { ApiResponse, Page } from "../../../core/services/auth.service";
-import { ArticleListResponse, Article } from "../models/article.model";
+import { ArticleListResponse, Article, CategoryListResponse } from "../models/article.model";
 
 @Injectable({
     providedIn: 'root'
@@ -11,14 +11,16 @@ import { ArticleListResponse, Article } from "../models/article.model";
 
 export class ArticleService{
     
-    private http = inject(HttpClient);
-    private apiUrl = `${environment.apiUrl}/articles`;
+  private http = inject(HttpClient);
+  private baseUrl = `${environment.apiUrl}/articles`;
 
-    public articles = signal<ArticleListResponse[]>([])
-    public totalElements = signal(0)
-    public loading = signal(false)
+    // Signals
+  public articles = signal<ArticleListResponse[]>([]);
+  public loading = signal<boolean>(false);
+  public totalElements = signal<number>(0);
 
-    // ====================== PUBLIC ======================
+  // ==================== BACK OFFICE ====================
+
     getPublishedArticles(page = 0, size = 10, category?: string, search?: string): Observable<ApiResponse<Page<ArticleListResponse>>> {
         let params = new HttpParams()
             .set('page', page.toString())
@@ -27,21 +29,34 @@ export class ArticleService{
         if (category) params = params.set('category', category);
         if (search) params = params.set('search', search)
 
-        return this.http.get<ApiResponse<Page<ArticleListResponse>>>(`${this.apiUrl}/public`, { params })
+        return this.http.get<ApiResponse<Page<ArticleListResponse>>>(`${this.baseUrl}/public`, { params })
     }
     
     getArticleBySlug(slug: string): Observable<ApiResponse<Article>> {
-        return this.http.get<ApiResponse<Article>>(`${this.apiUrl}/public/${slug}`);
+        return this.http.get<ApiResponse<Article>>(`${this.baseUrl}/public/${slug}`);
     }
 
-    // ====================== ADMIN ======================
-  getAllArticles(page = 0, size = 12): Observable<ApiResponse<Page<ArticleListResponse>>> {
+getAllArticles(
+  page: number = 0,
+  size: number = 12,
+  status?: string,
+  categoryId?: number,
+  featured?: boolean,
+  authorUsername?: string,
+  myArticlesOnly?: boolean
+): Observable<ApiResponse<Page<ArticleListResponse>>> {
     this.loading.set(true);
-    const params = new HttpParams()
+    let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());
 
-    return this.http.get<ApiResponse<Page<ArticleListResponse>>>(`${this.apiUrl}/admin`, { params })
+    if(status) params = params.set('status', status);
+    if (categoryId) params = params.set('categoryId', categoryId.toString());
+    if (featured !== undefined) params = params.set('featured', featured.toString());
+    if (authorUsername) params = params.set('authorUsername', authorUsername); // si tu l'ajoutes côté backend
+    if (myArticlesOnly) params = params.set('myArticlesOnly', myArticlesOnly.toString());
+
+    return this.http.get<ApiResponse<Page<ArticleListResponse>>>(`${this.baseUrl}/admin`, { params })
       .pipe(
         tap(response => {
           this.articles.set(response.data.content);
@@ -50,32 +65,43 @@ export class ArticleService{
         })
       );
   }
-  
-  getMyArticles(page = 0, size = 12, status?: string): Observable<ApiResponse<Page<ArticleListResponse>>> {
+
+  getMyArticles(page: number = 0, size: number = 12, status?: string): Observable<ApiResponse<Page<ArticleListResponse>>> {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());
 
     if (status) params = params.set('status', status);
 
-    return this.http.get<ApiResponse<Page<ArticleListResponse>>>(`${this.apiUrl}/my-articles`, { params });
-  }
-
-  createArticle(formData: FormData): Observable<ApiResponse<Article>> {
-    return this.http.post<ApiResponse<Article>>(this.apiUrl, formData);
-  }
-
-  updateArticle(id: number, formData: FormData): Observable<ApiResponse<Article>> {
-    return this.http.put<ApiResponse<Article>>(`${this.apiUrl}/${id}`, formData);
-  }
-
-  publishArticle(id: number, publishedAt?: string): Observable<ApiResponse<Article>> {
-    return this.http.patch<ApiResponse<Article>>(`${this.apiUrl}/${id}/publish`, 
-      publishedAt ? { publishedAt } : {});
+    return this.http.get<ApiResponse<Page<ArticleListResponse>>>(`${this.baseUrl}/my-articles`, { params })
+      .pipe(
+        tap(reponse => {
+          this.articles.set(reponse.data.content);
+          this.totalElements.set(reponse.data.totalElements);
+          this.loading.set(false);
+        })
+      );
   }
 
   deleteArticle(id: number): Observable<ApiResponse<void>> {
-    return this.http.delete<ApiResponse<void>>(`${this.apiUrl}/${id}`);
+    return this.http.delete<ApiResponse<void>>(`${this.baseUrl}/${id}`);
   }
+
+  publishArticle(id: number): Observable<ApiResponse<Article>> {
+    return this.http.patch<ApiResponse<Article>>(`${this.baseUrl}/${id}/publish`, {});
+  }    
+
+  // ====================== ADMIN ======================
+
+  createArticle(formData: FormData): Observable<ApiResponse<Article>> {
+    return this.http.post<ApiResponse<Article>>(this.baseUrl, formData);
+  }
+
+  updateArticle(id: number, formData: FormData): Observable<ApiResponse<Article>> {
+    return this.http.put<ApiResponse<Article>>(`${this.baseUrl}/${id}`, formData);
+  }
+
+  // ================== PUBLIC ========================
+
     
 }

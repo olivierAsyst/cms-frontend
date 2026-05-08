@@ -1,4 +1,4 @@
-export interface Article{
+export interface Article {
   id: number;
   title: string;
   slug: string;
@@ -35,6 +35,12 @@ export interface ArticleListResponse {
   categoryName: string;
   publishedAt?: string;
   viewCount: number;
-  status: string;
+  status: 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'ARCHIVED';
   featured: boolean;
+  breaking: boolean;
+}
+
+export interface CategoryListResponse{
+  id: number;
+  name: string;
 }
